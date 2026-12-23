@@ -1,0 +1,2780 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ChurnAI — Customer Churn Prediction</title>
+
+    <meta
+        name="description"
+        content="AI-powered customer churn prediction system that helps businesses identify customers at risk of leaving."
+    >
+
+    <style>
+        /* =====================================================
+           RESET
+        ===================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family:
+                Inter,
+                ui-sans-serif,
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+
+            background: #07070b;
+            color: #f5f5f7;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+
+        /* =====================================================
+           BACKGROUND
+        ===================================================== */
+
+        .background {
+            position: fixed;
+            inset: 0;
+            z-index: -10;
+            overflow: hidden;
+            background: #07070b;
+        }
+
+        .grid {
+            position: absolute;
+            inset: 0;
+
+            background-image:
+                linear-gradient(
+                    rgba(255,255,255,0.025) 1px,
+                    transparent 1px
+                ),
+                linear-gradient(
+                    90deg,
+                    rgba(255,255,255,0.025) 1px,
+                    transparent 1px
+                );
+
+            background-size: 65px 65px;
+
+            mask-image:
+                linear-gradient(
+                    to bottom,
+                    black,
+                    transparent 85%
+                );
+        }
+
+        .glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.2;
+            animation: glowMove 10s ease-in-out infinite alternate;
+        }
+
+        .glow-1 {
+            width: 450px;
+            height: 450px;
+
+            background: #635bff;
+
+            top: -150px;
+            right: 5%;
+        }
+
+        .glow-2 {
+            width: 350px;
+            height: 350px;
+
+            background: #8b5cf6;
+
+            top: 45%;
+            left: -180px;
+
+            animation-delay: 2s;
+        }
+
+        @keyframes glowMove {
+            from {
+                transform: translate(0, 0);
+            }
+
+            to {
+                transform: translate(60px, 50px);
+            }
+        }
+
+
+        /* =====================================================
+           NAVBAR
+        ===================================================== */
+
+        .navbar {
+            position: fixed;
+
+            top: 0;
+            left: 0;
+
+            width: 100%;
+
+            z-index: 100;
+
+            transition: 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(7,7,11,0.78);
+
+            backdrop-filter: blur(20px);
+
+            border-bottom:
+                1px solid rgba(255,255,255,0.07);
+        }
+
+        .nav {
+            max-width: 1180px;
+
+            height: 76px;
+
+            margin: auto;
+
+            padding: 0 25px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            font-size: 20px;
+
+            font-weight: 800;
+
+            letter-spacing: -0.8px;
+        }
+
+        .logo-icon {
+            width: 35px;
+            height: 35px;
+
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            border-radius: 10px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6366f1,
+                    #8b5cf6
+                );
+
+            box-shadow:
+                0 0 30px rgba(99,102,241,0.35);
+        }
+
+        .logo-ai {
+            color: #818cf8;
+        }
+
+        .nav-links {
+            display: flex;
+
+            gap: 34px;
+
+            color: #85858f;
+
+            font-size: 13px;
+        }
+
+        .nav-links a {
+            transition: 0.25s;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        .nav-button {
+            border: 1px solid rgba(255,255,255,0.12);
+
+            background: rgba(255,255,255,0.04);
+
+            color: white;
+
+            padding: 10px 16px;
+
+            border-radius: 10px;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            transition: 0.25s;
+        }
+
+        .nav-button:hover {
+            background: rgba(255,255,255,0.09);
+
+            transform: translateY(-2px);
+        }
+
+
+        /* =====================================================
+           HERO
+        ===================================================== */
+
+        .hero {
+            min-height: 100vh;
+
+            display: flex;
+
+            align-items: center;
+
+            padding:
+                130px 25px
+                80px;
+        }
+
+        .hero-container {
+            width: 100%;
+
+            max-width: 1180px;
+
+            margin: auto;
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 0.9fr;
+
+            gap: 70px;
+
+            align-items: center;
+        }
+
+        .hero-content {
+            animation:
+                heroAppear 0.9s ease forwards;
+        }
+
+        @keyframes heroAppear {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .badge {
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+            padding: 8px 13px;
+
+            margin-bottom: 24px;
+
+            border:
+                1px solid rgba(129,140,248,0.2);
+
+            border-radius: 30px;
+
+            background:
+                rgba(99,102,241,0.07);
+
+            color: #a5b4fc;
+
+            font-size: 11px;
+
+            font-weight: 600;
+        }
+
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+
+            border-radius: 50%;
+
+            background: #818cf8;
+
+            box-shadow:
+                0 0 12px #818cf8;
+
+            animation:
+                pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0%,100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.4;
+                transform: scale(0.7);
+            }
+        }
+
+        .hero h1 {
+            max-width: 720px;
+
+            font-size:
+                clamp(46px, 6vw, 76px);
+
+            line-height: 1.02;
+
+            letter-spacing: -4px;
+
+            margin-bottom: 25px;
+        }
+
+        .gradient-text {
+            background:
+                linear-gradient(
+                    90deg,
+                    #818cf8,
+                    #c4b5fd
+                );
+
+            -webkit-background-clip: text;
+
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-description {
+            max-width: 590px;
+
+            color: #9999a4;
+
+            font-size: 16px;
+
+            line-height: 1.75;
+
+            margin-bottom: 30px;
+        }
+
+        .hero-buttons {
+            display: flex;
+
+            gap: 12px;
+
+            flex-wrap: wrap;
+        }
+
+        .primary-btn {
+            border: none;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 9px;
+
+            padding: 14px 21px;
+
+            border-radius: 11px;
+
+            color: white;
+
+            font-size: 13px;
+
+            font-weight: 700;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6366f1,
+                    #8b5cf6
+                );
+
+            box-shadow:
+                0 12px 35px
+                rgba(99,102,241,0.25);
+
+            transition: 0.25s;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-3px);
+
+            box-shadow:
+                0 18px 45px
+                rgba(99,102,241,0.4);
+        }
+
+        .secondary-btn {
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            padding: 13px 19px;
+
+            border:
+                1px solid rgba(255,255,255,0.1);
+
+            border-radius: 11px;
+
+            color: #aaaab3;
+
+            font-size: 13px;
+
+            transition: 0.25s;
+        }
+
+        .secondary-btn:hover {
+            color: white;
+
+            background:
+                rgba(255,255,255,0.04);
+        }
+
+        .trust {
+            display: flex;
+
+            gap: 20px;
+
+            flex-wrap: wrap;
+
+            margin-top: 30px;
+        }
+
+        .trust span {
+            color: #65656f;
+
+            font-size: 10px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 6px;
+        }
+
+        .check {
+            color: #818cf8;
+        }
+
+
+        /* =====================================================
+           HERO VISUAL
+        ===================================================== */
+
+        .visual {
+            position: relative;
+
+            height: 540px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            animation:
+                visualFloat 5s ease-in-out infinite;
+        }
+
+        @keyframes visualFloat {
+            0%,100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .circle {
+            position: absolute;
+
+            border:
+                1px solid rgba(129,140,248,0.08);
+
+            border-radius: 50%;
+        }
+
+        .circle-1 {
+            width: 430px;
+            height: 430px;
+
+            animation:
+                rotate 25s linear infinite;
+        }
+
+        .circle-2 {
+            width: 570px;
+            height: 570px;
+
+            animation:
+                rotate 35s linear infinite reverse;
+        }
+
+        @keyframes rotate {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .dashboard {
+            position: relative;
+
+            z-index: 3;
+
+            width: 355px;
+
+            padding: 25px;
+
+            border:
+                1px solid rgba(255,255,255,0.1);
+
+            border-radius: 23px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(255,255,255,0.09),
+                    rgba(255,255,255,0.025)
+                );
+
+            backdrop-filter: blur(25px);
+
+            box-shadow:
+                0 35px 90px
+                rgba(0,0,0,0.45),
+                0 0 80px
+                rgba(99,102,241,0.1);
+        }
+
+        .dashboard-top {
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+        }
+
+        .label {
+            color: #676771;
+
+            font-size: 8px;
+
+            letter-spacing: 1.6px;
+
+            font-weight: 700;
+        }
+
+        .dashboard-title {
+            margin-top: 5px;
+
+            font-size: 16px;
+
+            font-weight: 700;
+        }
+
+        .live {
+            color: #86efac;
+
+            font-size: 8px;
+
+            font-weight: 700;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 5px;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+
+            border-radius: 50%;
+
+            background: #4ade80;
+
+            box-shadow:
+                0 0 10px #4ade80;
+        }
+
+        .risk-area {
+            display: flex;
+
+            justify-content: center;
+
+            margin: 32px 0;
+        }
+
+        .risk-circle {
+            width: 175px;
+            height: 175px;
+
+            border-radius: 50%;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background:
+                conic-gradient(
+                    #818cf8 0deg,
+                    #8b5cf6 280deg,
+                    rgba(255,255,255,0.05) 280deg
+                );
+
+            position: relative;
+        }
+
+        .risk-circle::before {
+            content: "";
+
+            position: absolute;
+
+            inset: 8px;
+
+            border-radius: 50%;
+
+            background: #101015;
+        }
+
+        .risk-content {
+            position: relative;
+
+            text-align: center;
+        }
+
+        .risk-number {
+            display: block;
+
+            font-size: 41px;
+
+            font-weight: 800;
+
+            letter-spacing: -2px;
+        }
+
+        .risk-word {
+            display: block;
+
+            color: #707079;
+
+            font-size: 8px;
+
+            letter-spacing: 1.2px;
+        }
+
+        .status {
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+            padding: 13px;
+
+            border-radius: 13px;
+
+            background:
+                rgba(255,255,255,0.04);
+        }
+
+        .status-icon {
+            width: 35px;
+            height: 35px;
+
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            border-radius: 10px;
+
+            background:
+                rgba(239,68,68,0.12);
+
+            color: #f87171;
+        }
+
+        .status strong {
+            font-size: 12px;
+        }
+
+        .status p {
+            color: #696972;
+
+            font-size: 9px;
+
+            margin-top: 3px;
+        }
+
+        .mini-stats {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3,1fr);
+
+            gap: 7px;
+
+            margin-top: 10px;
+        }
+
+        .mini-stat {
+            padding: 10px;
+
+            border-radius: 9px;
+
+            background:
+                rgba(255,255,255,0.025);
+        }
+
+        .mini-stat span {
+            display: block;
+
+            color: #5e5e67;
+
+            font-size: 8px;
+
+            margin-bottom: 5px;
+        }
+
+        .mini-stat strong {
+            font-size: 10px;
+        }
+
+
+        /* Floating cards */
+
+        .floating-card {
+            position: absolute;
+
+            z-index: 5;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            padding: 11px 14px;
+
+            border:
+                1px solid rgba(255,255,255,0.1);
+
+            border-radius: 13px;
+
+            background:
+                rgba(18,18,23,0.82);
+
+            backdrop-filter: blur(15px);
+
+            box-shadow:
+                0 15px 40px
+                rgba(0,0,0,0.3);
+        }
+
+        .floating-top {
+            top: 90px;
+            right: 0;
+
+            animation:
+                floatCard 4s ease-in-out infinite;
+        }
+
+        .floating-bottom {
+            bottom: 85px;
+            left: 0;
+
+            animation:
+                floatCard 4s ease-in-out infinite reverse;
+        }
+
+        @keyframes floatCard {
+            0%,100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .floating-icon {
+            width: 30px;
+            height: 30px;
+
+            border-radius: 9px;
+
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            background:
+                rgba(99,102,241,0.12);
+
+            color: #a5b4fc;
+        }
+
+        .floating-card span {
+            display: block;
+
+            color: #696971;
+
+            font-size: 8px;
+        }
+
+        .floating-card strong {
+            display: block;
+
+            font-size: 11px;
+
+            margin-top: 2px;
+        }
+
+        .people {
+            display: flex;
+        }
+
+        .person {
+            width: 26px;
+            height: 26px;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 50%;
+
+            background: #292932;
+
+            border: 2px solid #101015;
+
+            margin-left: -7px;
+
+            font-size: 9px;
+        }
+
+        .person:first-child {
+            margin-left: 0;
+        }
+
+
+        /* =====================================================
+           STATS
+        ===================================================== */
+
+        .stats {
+            border-top:
+                1px solid rgba(255,255,255,0.06);
+
+            border-bottom:
+                1px solid rgba(255,255,255,0.06);
+        }
+
+        .stats-container {
+            max-width: 1000px;
+
+            margin: auto;
+
+            padding: 28px 25px;
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(4,1fr);
+        }
+
+        .stat {
+            text-align: center;
+
+            border-right:
+                1px solid rgba(255,255,255,0.06);
+        }
+
+        .stat:last-child {
+            border-right: none;
+        }
+
+        .stat-number {
+            display: block;
+
+            font-size: 22px;
+
+            font-weight: 800;
+
+            letter-spacing: -1px;
+        }
+
+        .stat-label {
+            display: block;
+
+            margin-top: 5px;
+
+            color: #60606a;
+
+            font-size: 9px;
+        }
+
+
+        /* =====================================================
+           GENERAL SECTION
+        ===================================================== */
+
+        .section {
+            max-width: 1180px;
+
+            margin: auto;
+
+            padding:
+                125px 25px;
+        }
+
+        .section-tag {
+            color: #818cf8;
+
+            font-size: 9px;
+
+            font-weight: 700;
+
+            letter-spacing: 1.8px;
+
+            margin-bottom: 14px;
+        }
+
+        .section-heading {
+            max-width: 650px;
+
+            margin-bottom: 65px;
+        }
+
+        .section-heading h2,
+        .why h2,
+        .cta h2 {
+            font-size:
+                clamp(35px,5vw,55px);
+
+            line-height: 1.08;
+
+            letter-spacing: -2.5px;
+
+            margin-bottom: 17px;
+        }
+
+        .muted {
+            color: #696971;
+        }
+
+        .section-heading p {
+            color: #777780;
+
+            font-size: 13px;
+
+            line-height: 1.75;
+        }
+
+
+        /* =====================================================
+           HOW IT WORKS
+        ===================================================== */
+
+        .steps {
+            display: grid;
+
+            grid-template-columns:
+                1fr 55px 1fr 55px 1fr;
+
+            align-items: center;
+        }
+
+        .step {
+            min-height: 255px;
+
+            padding: 27px;
+
+            border:
+                1px solid rgba(255,255,255,0.07);
+
+            border-radius: 19px;
+
+            background:
+                rgba(255,255,255,0.025);
+
+            transition:
+                transform 0.3s,
+                border 0.3s,
+                background 0.3s;
+        }
+
+        .step:hover {
+            transform: translateY(-7px);
+
+            border-color:
+                rgba(129,140,248,0.25);
+
+            background:
+                rgba(129,140,248,0.035);
+        }
+
+        .step-number {
+            color: #37373f;
+
+            font-size: 10px;
+
+            font-weight: 700;
+
+            margin-bottom: 30px;
+        }
+
+        .step-icon {
+            width: 44px;
+            height: 44px;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 12px;
+
+            color: #a5b4fc;
+
+            background:
+                rgba(99,102,241,0.11);
+
+            margin-bottom: 25px;
+        }
+
+        .step h3 {
+            font-size: 15px;
+
+            margin-bottom: 9px;
+        }
+
+        .step p {
+            color: #676770;
+
+            font-size: 11px;
+
+            line-height: 1.7;
+        }
+
+        .step-line {
+            height: 1px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    transparent,
+                    rgba(129,140,248,0.3),
+                    transparent
+                );
+        }
+
+
+        /* =====================================================
+           WHY CHURN
+        ===================================================== */
+
+        .why {
+            display: grid;
+
+            grid-template-columns:
+                0.85fr 1.15fr;
+
+            gap: 90px;
+
+            align-items: center;
+        }
+
+        .why-description {
+            color: #777780;
+
+            font-size: 13px;
+
+            line-height: 1.8;
+
+            max-width: 500px;
+
+            margin-bottom: 27px;
+        }
+
+        .benefits {
+            display: grid;
+
+            grid-template-columns:
+                repeat(2,1fr);
+
+            gap: 11px;
+        }
+
+        .benefit {
+            padding: 23px;
+
+            border:
+                1px solid rgba(255,255,255,0.07);
+
+            border-radius: 17px;
+
+            background:
+                rgba(255,255,255,0.025);
+
+            transition: 0.3s;
+        }
+
+        .benefit:hover {
+            transform: translateY(-4px);
+
+            border-color:
+                rgba(129,140,248,0.2);
+        }
+
+        .benefit-icon {
+            color: #818cf8;
+
+            margin-bottom: 27px;
+
+            font-size: 22px;
+        }
+
+        .benefit h3 {
+            font-size: 13px;
+
+            margin-bottom: 7px;
+        }
+
+        .benefit p {
+            color: #64646d;
+
+            font-size: 10px;
+
+            line-height: 1.6;
+        }
+
+
+        /* =====================================================
+           INTERACTIVE DEMO
+        ===================================================== */
+
+        .demo-section {
+            max-width: 900px;
+
+            margin: auto;
+
+            padding:
+                30px 25px 120px;
+        }
+
+        .demo-box {
+            position: relative;
+
+            padding: 45px;
+
+            border:
+                1px solid rgba(255,255,255,0.08);
+
+            border-radius: 24px;
+
+            background:
+                rgba(255,255,255,0.025);
+
+            overflow: hidden;
+        }
+
+        .demo-box::before {
+            content: "";
+
+            position: absolute;
+
+            width: 300px;
+            height: 300px;
+
+            background: #6366f1;
+
+            border-radius: 50%;
+
+            filter: blur(130px);
+
+            opacity: 0.12;
+
+            right: -100px;
+            top: -100px;
+        }
+
+        .demo-header {
+            text-align: center;
+
+            position: relative;
+        }
+
+        .demo-header h2 {
+            font-size: 30px;
+
+            letter-spacing: -1.5px;
+
+            margin-bottom: 10px;
+        }
+
+        .demo-header p {
+            color: #696971;
+
+            font-size: 12px;
+        }
+
+        .demo-content {
+            max-width: 650px;
+
+            margin: 35px auto 0;
+
+            position: relative;
+        }
+
+        .slider-row {
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            margin-bottom: 9px;
+        }
+
+        .slider-row label {
+            color: #b0b0b8;
+
+            font-size: 11px;
+        }
+
+        .slider-value {
+            color: #a5b4fc;
+
+            font-size: 11px;
+
+            font-weight: 700;
+        }
+
+        input[type="range"] {
+            width: 100%;
+
+            accent-color: #818cf8;
+
+            cursor: pointer;
+        }
+
+        .demo-result {
+            margin-top: 30px;
+
+            padding: 22px;
+
+            border-radius: 16px;
+
+            background:
+                rgba(0,0,0,0.2);
+
+            border:
+                1px solid rgba(255,255,255,0.06);
+
+            text-align: center;
+        }
+
+        .demo-percent {
+            font-size: 42px;
+
+            font-weight: 800;
+
+            letter-spacing: -2px;
+
+            color: #a5b4fc;
+        }
+
+        .demo-risk {
+            margin-top: 5px;
+
+            color: #777780;
+
+            font-size: 10px;
+
+            letter-spacing: 1px;
+        }
+
+
+        /* =====================================================
+           CTA
+        ===================================================== */
+
+        .cta {
+            max-width: 1000px;
+
+            margin:
+                0 auto 110px;
+
+            padding:
+                80px 30px;
+
+            text-align: center;
+
+            border:
+                1px solid rgba(129,140,248,0.13);
+
+            border-radius: 28px;
+
+            background:
+                radial-gradient(
+                    circle at 50% 0%,
+                    rgba(99,102,241,0.15),
+                    transparent 60%
+                ),
+                rgba(255,255,255,0.025);
+        }
+
+        .cta h2 {
+            max-width: 650px;
+
+            margin:
+                auto auto 15px;
+        }
+
+        .cta p {
+            color: #777780;
+
+            font-size: 12px;
+
+            margin-bottom: 27px;
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ===================================================== */
+
+        footer {
+            border-top:
+                1px solid rgba(255,255,255,0.06);
+        }
+
+        .footer {
+            max-width: 1180px;
+
+            min-height: 80px;
+
+            margin: auto;
+
+            padding: 0 25px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+        }
+
+        .footer p,
+        .copyright {
+            color: #55555d;
+
+            font-size: 9px;
+        }
+
+
+        /* =====================================================
+           REVEAL ANIMATION
+        ===================================================== */
+
+        .reveal {
+            opacity: 0;
+
+            transform: translateY(30px);
+
+            transition:
+                opacity 0.7s ease,
+                transform 0.7s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+
+            transform: translateY(0);
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 900px) {
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero-container {
+                grid-template-columns: 1fr;
+
+                text-align: center;
+            }
+
+            .hero-content {
+                display: flex;
+
+                flex-direction: column;
+
+                align-items: center;
+            }
+
+            .hero-description {
+                max-width: 650px;
+            }
+
+            .hero h1 {
+                letter-spacing: -3px;
+            }
+
+            .visual {
+                margin-top: 20px;
+            }
+
+            .why {
+                grid-template-columns: 1fr;
+
+                gap: 50px;
+            }
+
+            .steps {
+                grid-template-columns: 1fr;
+
+                gap: 15px;
+            }
+
+            .step-line {
+                display: none;
+            }
+        }
+
+        @media (max-width: 650px) {
+
+            .nav {
+                padding: 0 17px;
+            }
+
+            .nav-button {
+                display: none;
+            }
+
+            .hero {
+                padding:
+                    120px 18px 60px;
+            }
+
+            .hero h1 {
+                font-size: 45px;
+
+                letter-spacing: -2.5px;
+            }
+
+            .hero-description {
+                font-size: 14px;
+            }
+
+            .trust {
+                justify-content: center;
+            }
+
+            .visual {
+                height: 470px;
+            }
+
+            .dashboard {
+                width: 310px;
+            }
+
+            .circle-1 {
+                width: 350px;
+                height: 350px;
+            }
+
+            .circle-2 {
+                width: 430px;
+                height: 430px;
+            }
+
+            .floating-top {
+                right: -5px;
+            }
+
+            .floating-bottom {
+                left: -5px;
+            }
+
+            .stats-container {
+                grid-template-columns:
+                    repeat(2,1fr);
+
+                gap: 25px;
+            }
+
+            .stat:nth-child(2) {
+                border-right: none;
+            }
+
+            .section {
+                padding:
+                    90px 18px;
+            }
+
+            .benefits {
+                grid-template-columns: 1fr;
+            }
+
+            .demo-box {
+                padding: 30px 20px;
+            }
+
+            .cta {
+                margin:
+                    0 18px 80px;
+
+                padding:
+                    60px 20px;
+            }
+
+            .footer {
+                flex-direction: column;
+
+                justify-content: center;
+
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <!-- =====================================================
+         BACKGROUND
+    ====================================================== -->
+
+    <div class="background">
+
+        <div class="grid"></div>
+
+        <div class="glow glow-1"></div>
+
+        <div class="glow glow-2"></div>
+
+    </div>
+
+
+    <!-- =====================================================
+         NAVBAR
+    ====================================================== -->
+
+    <header class="navbar" id="navbar">
+
+        <nav class="nav">
+
+            <a href="#" class="logo">
+
+                <div class="logo-icon">
+                    ◉
+                </div>
+
+                <span>
+                    Churn<span class="logo-ai">AI</span>
+                </span>
+
+            </a>
+
+
+            <div class="nav-links">
+
+                <a href="#how-it-works">
+                    How it works
+                </a>
+
+                <a href="#why">
+                    Why churn?
+                </a>
+
+                <a href="#demo">
+                    Demo
+                </a>
+
+            </div>
+
+
+            <button
+                class="nav-button"
+                onclick="openPredictionApp()"
+            >
+                Try Prediction →
+            </button>
+
+        </nav>
+
+    </header>
+
+
+    <!-- =====================================================
+         HERO
+    ====================================================== -->
+
+    <section class="hero">
+
+        <div class="hero-container">
+
+            <div class="hero-content">
+
+                <div class="badge">
+
+                    <span class="badge-dot"></span>
+
+                    AI-powered customer intelligence
+
+                </div>
+
+
+                <h1>
+
+                    Know who might leave
+                    <span class="gradient-text">
+                        before they do.
+                    </span>
+
+                </h1>
+
+
+                <p class="hero-description">
+
+                    ChurnAI uses machine learning to identify
+                    customers at risk of leaving — helping
+                    businesses take action before it's too late.
+
+                </p>
+
+
+                <div class="hero-buttons">
+
+                    <button
+                        class="primary-btn"
+                        onclick="openPredictionApp()"
+                    >
+
+                        Check Churn Risk
+
+                        <span>→</span>
+
+                    </button>
+
+
+                    <a
+                        href="#how-it-works"
+                        class="secondary-btn"
+                    >
+
+                        See how it works
+
+                        <span>↓</span>
+
+                    </a>
+
+                </div>
+
+
+                <div class="trust">
+
+                    <span>
+                        <b class="check">✓</b>
+                        Machine Learning
+                    </span>
+
+                    <span>
+                        <b class="check">✓</b>
+                        Instant prediction
+                    </span>
+
+                    <span>
+                        <b class="check">✓</b>
+                        Risk analysis
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- HERO VISUAL -->
+
+            <div class="visual">
+
+                <div class="circle circle-1"></div>
+
+                <div class="circle circle-2"></div>
+
+
+                <div class="dashboard">
+
+                    <div class="dashboard-top">
+
+                        <div>
+
+                            <div class="label">
+                                CUSTOMER ANALYSIS
+                            </div>
+
+                            <div class="dashboard-title">
+                                Churn Risk
+                            </div>
+
+                        </div>
+
+                        <div class="live">
+
+                            <span class="live-dot"></span>
+
+                            LIVE
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="risk-area">
+
+                        <div class="risk-circle">
+
+                            <div class="risk-content">
+
+                                <span
+                                    class="risk-number"
+                                    id="heroRisk"
+                                >
+                                    78%
+                                </span>
+
+                                <span class="risk-word">
+                                    CHURN RISK
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="status">
+
+                        <div class="status-icon">
+                            ↗
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                High Risk
+                            </strong>
+
+                            <p>
+                                Customer requires attention
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="mini-stats">
+
+                        <div class="mini-stat">
+
+                            <span>
+                                Tenure
+                            </span>
+
+                            <strong>
+                                1 year
+                            </strong>
+
+                        </div>
+
+                        <div class="mini-stat">
+
+                            <span>
+                                Satisfaction
+                            </span>
+
+                            <strong>
+                                2 / 5
+                            </strong>
+
+                        </div>
+
+                        <div class="mini-stat">
+
+                            <span>
+                                Complaint
+                            </span>
+
+                            <strong>
+                                Yes
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="floating-card floating-top">
+
+                    <div class="floating-icon">
+                        ⚡
+                    </div>
+
+                    <div>
+
+                        <span>
+                            Prediction
+                        </span>
+
+                        <strong>
+                            Instant
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="floating-card floating-bottom">
+
+                    <div class="people">
+
+                        <div class="person">
+                            👤
+                        </div>
+
+                        <div class="person">
+                            👤
+                        </div>
+
+                        <div class="person">
+                            👤
+                        </div>
+
+                    </div>
+
+                    <div>
+
+                        <span>
+                            Customers analyzed
+                        </span>
+
+                        <strong>
+                            5,630+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         STATS
+    ====================================================== -->
+
+    <section class="stats reveal">
+
+        <div class="stats-container">
+
+            <div class="stat">
+
+                <span
+                    class="stat-number counter"
+                    data-target="5630"
+                >
+                    0
+                </span>
+
+                <span class="stat-label">
+                    Customer records
+                </span>
+
+            </div>
+
+
+            <div class="stat">
+
+                <span
+                    class="stat-number counter"
+                    data-target="99"
+                >
+                    0
+                </span>
+
+                <span class="stat-label">
+                    Model ROC-AUC %
+                </span>
+
+            </div>
+
+
+            <div class="stat">
+
+                <span
+                    class="stat-number counter"
+                    data-target="3"
+                >
+                    0
+                </span>
+
+                <span class="stat-label">
+                    ML models evaluated
+                </span>
+
+            </div>
+
+
+            <div class="stat">
+
+                <span class="stat-number">
+                    24/7
+                </span>
+
+                <span class="stat-label">
+                    Prediction availability
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         HOW IT WORKS
+    ====================================================== -->
+
+    <section
+        class="section reveal"
+        id="how-it-works"
+    >
+
+        <div class="section-heading">
+
+            <div class="section-tag">
+                HOW IT WORKS
+            </div>
+
+            <h2>
+
+                From customer data to
+                <span class="muted">
+                    actionable insight.
+                </span>
+
+            </h2>
+
+            <p>
+
+                A simple machine-learning workflow that
+                transforms customer information into a
+                clear churn-risk prediction.
+
+            </p>
+
+        </div>
+
+
+        <div class="steps">
+
+            <div class="step">
+
+                <div class="step-number">
+                    01
+                </div>
+
+                <div class="step-icon">
+                    👤
+                </div>
+
+                <h3>
+                    Enter customer data
+                </h3>
+
+                <p>
+
+                    Provide information such as tenure,
+                    satisfaction, complaints, orders and
+                    customer behaviour.
+
+                </p>
+
+            </div>
+
+
+            <div class="step-line"></div>
+
+
+            <div class="step">
+
+                <div class="step-number">
+                    02
+                </div>
+
+                <div class="step-icon">
+                    🧠
+                </div>
+
+                <h3>
+                    ML analyzes the customer
+                </h3>
+
+                <p>
+
+                    The trained Random Forest model evaluates
+                    the customer's characteristics and behaviour.
+
+                </p>
+
+            </div>
+
+
+            <div class="step-line"></div>
+
+
+            <div class="step">
+
+                <div class="step-number">
+                    03
+                </div>
+
+                <div class="step-icon">
+                    🛡
+                </div>
+
+                <h3>
+                    Get the risk
+                </h3>
+
+                <p>
+
+                    Receive a churn probability, risk level
+                    and recommended retention action.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         WHY CHURN
+    ====================================================== -->
+
+    <section
+        class="section reveal"
+        id="why"
+    >
+
+        <div class="why">
+
+            <div>
+
+                <div class="section-tag">
+                    WHY CUSTOMER CHURN MATTERS
+                </div>
+
+                <h2>
+
+                    Don't wait until
+                    <span class="muted">
+                        customers leave.
+                    </span>
+
+                </h2>
+
+                <p class="why-description">
+
+                    Customers can leave without warning.
+                    Identifying behavioural patterns early gives
+                    businesses an opportunity to understand risk
+                    and take action.
+
+                </p>
+
+
+                <button
+                    class="primary-btn"
+                    onclick="openPredictionApp()"
+                >
+
+                    Analyze a Customer
+
+                    <span>→</span>
+
+                </button>
+
+            </div>
+
+
+            <div class="benefits">
+
+                <div class="benefit">
+
+                    <div class="benefit-icon">
+                        📈
+                    </div>
+
+                    <h3>
+                        Detect risk early
+                    </h3>
+
+                    <p>
+                        Identify customers who may be
+                        considering leaving.
+                    </p>
+
+                </div>
+
+
+                <div class="benefit">
+
+                    <div class="benefit-icon">
+                        🛡
+                    </div>
+
+                    <h3>
+                        Improve retention
+                    </h3>
+
+                    <p>
+                        Take action before churn actually
+                        happens.
+                    </p>
+
+                </div>
+
+
+                <div class="benefit">
+
+                    <div class="benefit-icon">
+                        🧠
+                    </div>
+
+                    <h3>
+                        Data-driven decisions
+                    </h3>
+
+                    <p>
+                        Use machine learning predictions
+                        to support decisions.
+                    </p>
+
+                </div>
+
+
+                <div class="benefit">
+
+                    <div class="benefit-icon">
+                        ⚡
+                    </div>
+
+                    <h3>
+                        Fast predictions
+                    </h3>
+
+                    <p>
+                        Get results immediately after
+                        entering customer information.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         INTERACTIVE DEMO
+    ====================================================== -->
+
+    <section
+        class="demo-section reveal"
+        id="demo"
+    >
+
+        <div class="demo-box">
+
+            <div class="demo-header">
+
+                <div class="section-tag">
+                    INTERACTIVE DEMO
+                </div>
+
+                <h2>
+                    Explore churn risk
+                </h2>
+
+                <p>
+                    Adjust customer satisfaction to see
+                    how risk changes.
+                </p>
+
+            </div>
+
+
+            <div class="demo-content">
+
+                <div class="slider-row">
+
+                    <label>
+                        Customer Satisfaction
+                    </label>
+
+                    <span
+                        class="slider-value"
+                        id="satisfactionValue"
+                    >
+                        3 / 5
+                    </span>
+
+                </div>
+
+
+                <input
+                    type="range"
+                    min="1"
+                    max="5"
+                    value="3"
+                    id="satisfaction"
+                >
+
+
+                <div class="demo-result">
+
+                    <div
+                        class="demo-percent"
+                        id="demoPercent"
+                    >
+                        42%
+                    </div>
+
+                    <div
+                        class="demo-risk"
+                        id="demoRisk"
+                    >
+                        MEDIUM CHURN RISK
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         CTA
+    ====================================================== -->
+
+    <section class="cta reveal">
+
+        <div class="section-tag">
+            START ANALYZING
+        </div>
+
+        <h2>
+
+            See churn risk
+            <span class="muted">
+                before it's too late.
+            </span>
+
+        </h2>
+
+        <p>
+
+            Enter customer information and let the
+            machine-learning model estimate their
+            likelihood of churn.
+
+        </p>
+
+
+        <button
+            class="primary-btn"
+            onclick="openPredictionApp()"
+        >
+
+            Check Churn Risk
+
+            <span>→</span>
+
+        </button>
+
+    </section>
+
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+    <footer>
+
+        <div class="footer">
+
+            <div class="logo">
+
+                <div class="logo-icon">
+                    ◉
+                </div>
+
+                <span>
+                    Churn<span class="logo-ai">AI</span>
+                </span>
+
+            </div>
+
+
+            <p>
+                Customer Churn Prediction System
+            </p>
+
+
+            <span class="copyright">
+                © 2026 ChurnAI
+            </span>
+
+        </div>
+
+    </footer>
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
+
+    <script>
+
+        /* =====================================================
+           STREAMLIT URL
+           
+           CHANGE THIS AFTER DEPLOYMENT
+        ====================================================== */
+
+        const STREAMLIT_URL =
+            "https://customerchurnprediction-ctc9kuw5pntu332sfaxnb8.streamlit.app";
+
+
+        /* =====================================================
+           OPEN ML APPLICATION
+        ====================================================== */
+
+        function openPredictionApp() {
+
+            if (
+                STREAMLIT_URL.includes(
+                    "your-streamlit-app"
+                )
+            ) {
+
+                alert(
+                    "Replace STREAMLIT_URL in index.html with your deployed Streamlit app URL."
+                );
+
+                return;
+            }
+
+            window.location.href =
+                STREAMLIT_URL;
+        }
+
+
+        /* =====================================================
+           NAVBAR SCROLL EFFECT
+        ====================================================== */
+
+        const navbar =
+            document.getElementById("navbar");
+
+        window.addEventListener(
+            "scroll",
+            () => {
+
+                if (window.scrollY > 30) {
+
+                    navbar.classList.add(
+                        "scrolled"
+                    );
+
+                } else {
+
+                    navbar.classList.remove(
+                        "scrolled"
+                    );
+
+                }
+
+            }
+        );
+
+
+        /* =====================================================
+           SCROLL REVEAL
+        ====================================================== */
+
+        const revealElements =
+            document.querySelectorAll(
+                ".reveal"
+            );
+
+        const revealObserver =
+            new IntersectionObserver(
+                (entries) => {
+
+                    entries.forEach(
+                        (entry) => {
+
+                            if (
+                                entry.isIntersecting
+                            ) {
+
+                                entry.target.classList.add(
+                                    "visible"
+                                );
+
+                                revealObserver.unobserve(
+                                    entry.target
+                                );
+
+                            }
+
+                        }
+                    );
+
+                },
+                {
+                    threshold: 0.15
+                }
+            );
+
+
+        revealElements.forEach(
+            (element) => {
+
+                revealObserver.observe(
+                    element
+                );
+
+            }
+        );
+
+
+        /* =====================================================
+           COUNTER ANIMATION
+        ====================================================== */
+
+        const counters =
+            document.querySelectorAll(
+                ".counter"
+            );
+
+        let countersStarted = false;
+
+
+        function startCounters() {
+
+            if (countersStarted)
+                return;
+
+            countersStarted = true;
+
+
+            counters.forEach(
+                (counter) => {
+
+                    const target =
+                        Number(
+                            counter.dataset.target
+                        );
+
+                    let current = 0;
+
+                    const increment =
+                        target / 60;
+
+
+                    const update =
+                        () => {
+
+                            current += increment;
+
+                            if (
+                                current >= target
+                            ) {
+
+                                counter.textContent =
+                                    target.toLocaleString();
+
+                                return;
+                            }
+
+
+                            counter.textContent =
+                                Math.floor(
+                                    current
+                                ).toLocaleString();
+
+
+                            requestAnimationFrame(
+                                update
+                            );
+
+                        };
+
+
+                    update();
+
+                }
+            );
+
+        }
+
+
+        const statsSection =
+            document.querySelector(
+                ".stats"
+            );
+
+
+        const statsObserver =
+            new IntersectionObserver(
+                (entries) => {
+
+                    if (
+                        entries[0].isIntersecting
+                    ) {
+
+                        startCounters();
+
+                        statsObserver.disconnect();
+
+                    }
+
+                },
+                {
+                    threshold: 0.4
+                }
+            );
+
+
+        statsObserver.observe(
+            statsSection
+        );
+
+
+        /* =====================================================
+           INTERACTIVE CHURN DEMO
+        ====================================================== */
+
+        const satisfaction =
+            document.getElementById(
+                "satisfaction"
+            );
+
+        const satisfactionValue =
+            document.getElementById(
+                "satisfactionValue"
+            );
+
+        const demoPercent =
+            document.getElementById(
+                "demoPercent"
+            );
+
+        const demoRisk =
+            document.getElementById(
+                "demoRisk"
+            );
+
+
+        function updateDemo() {
+
+            const value =
+                Number(
+                    satisfaction.value
+                );
+
+
+            /*
+                This is ONLY a visual demo.
+
+                It is NOT the ML model prediction.
+            */
+
+            const riskValues = {
+
+                1: 78,
+                2: 64,
+                3: 42,
+                4: 24,
+                5: 10
+
+            };
+
+
+            const risk =
+                riskValues[value];
+
+
+            satisfactionValue.textContent =
+                value + " / 5";
+
+
+            demoPercent.textContent =
+                risk + "%";
+
+
+            if (risk >= 70) {
+
+                demoRisk.textContent =
+                    "HIGH CHURN RISK";
+
+            }
+
+            else if (risk >= 40) {
+
+                demoRisk.textContent =
+                    "MEDIUM CHURN RISK";
+
+            }
+
+            else {
+
+                demoRisk.textContent =
+                    "LOW CHURN RISK";
+
+            }
+
+        }
+
+
+        satisfaction.addEventListener(
+            "input",
+            updateDemo
+        );
+
+
+        /* =====================================================
+           HERO RISK ANIMATION
+        ====================================================== */
+
+        const heroRisk =
+            document.getElementById(
+                "heroRisk"
+            );
+
+
+        const riskValues = [
+            72,
+            75,
+            78,
+            81,
+            78
+        ];
+
+        let riskIndex = 0;
+
+
+        setInterval(
+            () => {
+
+                riskIndex =
+                    (
+                        riskIndex + 1
+                    ) %
+                    riskValues.length;
+
+
+                heroRisk.textContent =
+                    riskValues[riskIndex] +
+                    "%";
+
+            },
+            2200
+        );
+
+    </script>
+
+</body>
+</html>
+
